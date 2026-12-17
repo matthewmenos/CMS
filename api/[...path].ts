@@ -4,20 +4,20 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { sendPasswordResetEmail } from "../src/server/email";
-import { initiateMoolrePayment, verifyMoolreWebhook } from "../src/server/moolre";
-import { sendPushNotification } from "../src/server/push";
-import { getCentralPool, getTenantContext, NotFoundError } from "../src/server/db";
-import { createPasswordHash, verifyPasswordHash } from "../src/server/password";
+import { sendPasswordResetEmail } from "../src/server/email.js";
+import { initiateMoolrePayment, verifyMoolreWebhook } from "../src/server/moolre.js";
+import { sendPushNotification } from "../src/server/push.js";
+import { getCentralPool, getTenantContext, NotFoundError } from "../src/server/db.js";
+import { createPasswordHash, verifyPasswordHash } from "../src/server/password.js";
 import {
   clearSessionCookie,
   getSession,
   issueCsrfCookie,
   setSessionCookie,
   verifyCsrf,
-} from "../src/server/session";
+} from "../src/server/session.js";
 import type { Pool, PoolClient, QueryResultRow } from "pg";
-import type { VercelRequest, VercelResponse } from "../src/server/vercel";
+import type { VercelRequest, VercelResponse } from "../src/server/vercel.js";
 
 type UserRow = QueryResultRow & {
   id: string;

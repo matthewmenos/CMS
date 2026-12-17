@@ -4,7 +4,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import type { IncomingMessage } from "node:http";
-import type { VercelResponse } from "./vercel";
+import type { VercelResponse } from "./vercel.js";
 
 const SESSION_COOKIE = "cms_session";
 const CSRF_COOKIE = "cms_csrf";

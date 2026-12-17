@@ -29,3 +29,5 @@ desktop.ini
 .vite/
 node_modules/
 .vercel/
+.env.local
+.gitignore

@@ -37,6 +37,8 @@ async function main(): Promise<void> {
     const tenantSql = await readFile(resolve("migrations", "002-tenant.sql"), "utf8");
     await client.query(`SET search_path TO tenant_${churchSlug}, public`);
     await client.query(tenantSql);
+    const featuresSql = await readFile(resolve("migrations", "003-features.sql"), "utf8");
+    await client.query(featuresSql);
     const existing = await client.query(
       "SELECT id FROM global_users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = $2",
       [username, email],

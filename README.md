@@ -1,0 +1,60 @@
+# COP Agona Ahanta CMS
+
+A tenant-aware React, TypeScript, PostgreSQL, and Vercel application.
+
+## Requirements
+
+- Node.js 22+
+- PostgreSQL 15+
+- Cloudflare R2
+- Vercel account for deployment
+
+## Local setup
+
+1. Copy `.env.example` to `.env`.
+2. Configure the single PostgreSQL/Neon database URL.
+3. Generate keys:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+```
+
+Set `SESSION_SECRET` to the second generated value.
+
+4. Apply database migrations:
+
+```powershell
+npm install
+npm run db:migrate
+```
+
+5. Bootstrap the first church and administrator:
+
+```powershell
+npm run db:bootstrap
+```
+
+Set `CHURCH_NAME`, `CHURCH_SLUG`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` before bootstrapping.
+
+6. Start the application:
+
+```powershell
+npm run dev
+```
+
+## Commands
+
+- `npm run dev` - start the Vite server
+- `npm run build` - typecheck and build for production
+- `npm run test` - run TypeScript tests
+- `npm run db:migrate` - create/update central and church PostgreSQL schemas in the single database
+- `npm run db:bootstrap` - create the initial church and administrator
+
+## External integrations
+
+Configure SMTP variables for password-reset email, Moolre variables for giving payments, Firebase credentials for FCM delivery, and R2 variables for media uploads.
+
+All churches share the same PostgreSQL database. Each church receives a PostgreSQL schema named `tenant_<slug>`, and API tenant pools set `search_path` to that schema.
+
+Never commit `.env`, database credentials, API secrets, webhook secrets, or service-account credentials.

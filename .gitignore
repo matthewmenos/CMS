@@ -1,39 +1,12 @@
 # ── Secrets ───────────────────────────────────────────────────────────────────
 .env
 
-# ── Python ────────────────────────────────────────────────────────────────────
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-*.so
-*.egg
-*.egg-info/
+# ── Node and generated output ─────────────────────────────────────────────────
+node_modules/
 dist/
-build/
-.eggs/
-pip-wheel-metadata/
-
-# ── Virtual environments ───────────────────────────────────────────────────────
-venv/
-.venv/
-env/
-ENV/
-
-# ── SQLite databases ──────────────────────────────────────────────────────────
-*.db
-*.db-shm
-*.db-wal
-
-# ── Instance folder: ignore runtime files, track directory placeholders ───────
-instance/global.db
-instance/global.db-shm
-instance/global.db-wal
-instance/tenants/*.db
-instance/tenants/*.db-shm
-instance/tenants/*.db-wal
-instance/data/
-
+coverage/
+*.tsbuildinfo
+.vercel/
 
 # ── Logs ──────────────────────────────────────────────────────────────────────
 *.log
@@ -53,12 +26,6 @@ desktop.ini
 
 # ── Coverage / test output ────────────────────────────────────────────────────
 .coverage
-htmlcov/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# ── Distribution ──────────────────────────────────────────────────────────────
-*.whl
-*.tar.gz
-MANIFEST
+.vite/
+node_modules/
+.vercel/

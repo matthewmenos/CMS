@@ -45,7 +45,7 @@ export async function getTenantContext(slug: string): Promise<{ church: ChurchDa
     }
     pool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      options: `-c search_path=tenant_${slug},public`,
+      options: `-c search_path="tenant_${slug}",public`,
       max: 2,
       idleTimeoutMillis: 10_000,
     });

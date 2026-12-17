@@ -26,8 +26,9 @@ async function main(): Promise<void> {
     const churches = await client.query<{ slug: string }>("SELECT slug FROM churches WHERE is_active = TRUE");
     for (const church of churches.rows) {
       if (!/^[a-z0-9-]{1,80}$/.test(church.slug)) throw new Error(`Invalid church slug: ${church.slug}`);
-      await client.query(`CREATE SCHEMA IF NOT EXISTS tenant_${church.slug}`);
-      await client.query(`SET search_path TO tenant_${church.slug}, public`);
+      const tenantSchema = `tenant_${church.slug}`;
+      await client.query(`CREATE SCHEMA IF NOT EXISTS "${tenantSchema}"`);
+      await client.query(`SET search_path TO "${tenantSchema}", public`);
       await applyMigration(client, "002-tenant.sql");
       await applyMigration(client, "003-features.sql");
     }

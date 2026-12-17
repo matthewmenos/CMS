@@ -19,8 +19,8 @@ async function main(): Promise<void> {
   if (!/^[a-z0-9-]{1,80}$/.test(churchSlug)) throw new Error("CHURCH_SLUG must contain lowercase letters, digits, or hyphens.");
   if (!/^[a-zA-Z0-9._]{3,30}$/.test(username)) throw new Error("ADMIN_USERNAME is invalid.");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("ADMIN_EMAIL is invalid.");
-  if (password.length < 12 || password.startsWith("replace-")) {
-    throw new Error("ADMIN_PASSWORD must be a unique password with at least 12 characters.");
+  if (password.length < 8 || password.startsWith("replace-")) {
+    throw new Error("ADMIN_PASSWORD must be a unique password with at least 8 characters.");
   }
   const pool = new Pool({ connectionString, max: 1 });
   const client = await pool.connect();
@@ -33,9 +33,10 @@ async function main(): Promise<void> {
        VALUES ($1, $2) RETURNING id`,
       [churchName, churchSlug],
     );
-    await client.query(`CREATE SCHEMA IF NOT EXISTS tenant_${churchSlug}`);
+    const tenantSchema = `tenant_${churchSlug}`;
+    await client.query(`CREATE SCHEMA IF NOT EXISTS "${tenantSchema}"`);
     const tenantSql = await readFile(resolve("migrations", "002-tenant.sql"), "utf8");
-    await client.query(`SET search_path TO tenant_${churchSlug}, public`);
+    await client.query(`SET search_path TO "${tenantSchema}", public`);
     await client.query(tenantSql);
     const featuresSql = await readFile(resolve("migrations", "003-features.sql"), "utf8");
     await client.query(featuresSql);

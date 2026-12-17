@@ -29,11 +29,13 @@ npm install
 npm run db:migrate
 ```
 
-5. Bootstrap the first church and administrator. This creates the church record and initial admin; set `CHURCH_NAME`, `CHURCH_SLUG`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` first:
+5. Bootstrap a church and its initial administrator. Set `CHURCH_NAME`, `CHURCH_SLUG`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`, then run:
 
 ```powershell
 npm run db:bootstrap
 ```
+
+For each additional church, set its own church name and slug plus an admin username and email, then run `npm run db:bootstrap` again. Accounts are unique within each church, so the same username or email may be used by members of different churches. Each church gets a separate tenant schema and appears in the sign-in/sign-up/password-reset church selector. Existing active churches receive schema updates when `npm run db:migrate` is run.
 
 6. Start the application:
 
@@ -53,6 +55,6 @@ npm run dev
 
 Configure SMTP variables for password-reset email, Moolre variables for giving payments, Firebase credentials for FCM delivery, and R2 variables for media uploads.
 
-The initial `database.sql` creates the central tables in `public` and the default tenant tables in `tenant_cop-agona-ahanta`. API pools set `search_path` after connecting so central queries use `public` and tenant queries use the church schema.
+The initial `database.sql` creates the central tables in `public` and the default tenant tables in `tenant_cop-agona-ahanta`. `npm run db:bootstrap` uses the tenant template in that same SQL file to provision additional church schemas. API pools set `search_path` after connecting so central queries use `public` and tenant queries use the signed-in user's church schema.
 
 Never commit `.env`, database credentials, API secrets, webhook secrets, or service-account credentials.

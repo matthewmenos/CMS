@@ -89,12 +89,6 @@ function stringValue(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function churchSlug(): string {
-  const slug = process.env.CHURCH_SLUG ?? "cop-agona-ahanta";
-  if (!/^[a-z0-9-]{1,80}$/.test(slug)) throw new Error("CHURCH_SLUG is invalid.");
-  return slug;
-}
-
 function mediaUrl(key: string | null | undefined): string {
   if (!key) return "";
   const base = process.env.R2_PUBLIC_URL?.replace(/\/+$/, "");
@@ -236,15 +230,17 @@ async function authRoutes(
     await consumeRateLimit(rateBucket(request, "login"), 10, 60);
     const identifier = stringValue(bodyOf(request).identifier).toLowerCase();
     const password = stringValue(bodyOf(request).password);
-    if (!identifier || !password) throw new HttpError("Email/username and password are required.", 400);
+    const churchSlug = stringValue(bodyOf(request).church_slug);
+    if (!identifier || !password || !churchSlug) throw new HttpError("Church, email/username, and password are required.", 400);
     const result = await getCentralPool().query<UserRow>(
       `SELECT u.id, u.church_id, u.username, u.email, u.role, u.is_active,
               u.password_hash, c.slug AS church_slug, c.name AS church_name
          FROM global_users u
          JOIN churches c ON c.id = u.church_id
-        WHERE (LOWER(u.email) = $1 OR LOWER(u.username) = $1) AND c.is_active = TRUE
+        WHERE (LOWER(u.email) = $1 OR LOWER(u.username) = $1)
+          AND c.slug = $2 AND c.is_active = TRUE
         LIMIT 1`,
-      [identifier],
+      [identifier, churchSlug],
     );
     const user = result.rows[0];
     if (!user || !verifyPasswordHash(password, user.password_hash)) {
@@ -265,27 +261,31 @@ async function authRoutes(
     const email = stringValue(body.email).toLowerCase();
     const password = stringValue(body.password);
     const confirm = stringValue(body.confirm);
-    if (!username || !email || !password || !confirm) throw new HttpError("All fields are required.", 400);
+    const churchSlug = stringValue(body.church_slug);
+    if (!username || !email || !password || !confirm || !churchSlug) throw new HttpError("All fields are required.", 400);
     if (!usernamePattern.test(username)) throw new HttpError("Username must be 3-30 characters (letters, numbers, . and _ only).", 400);
     if (!emailPattern.test(email)) throw new HttpError("Invalid email address.", 400);
     if (password.length < 8) throw new HttpError("Password must be at least 8 characters.", 400);
     if (password !== confirm) throw new HttpError("Passwords do not match.", 400);
 
     const central = getCentralPool();
-    const churchResult = await central.query<{ id: string }>(
-      "SELECT id FROM churches WHERE slug = $1 AND is_active = TRUE",
-      [churchSlug()],
+    const churchResult = await central.query<{ id: string; slug: string }>(
+      "SELECT id, slug FROM churches WHERE slug = $1 AND is_active = TRUE",
+      [churchSlug],
     );
     const church = churchResult.rows[0];
-    if (!church) throw new HttpError("Church not configured. Contact admin.", 500);
+    if (!church) throw new HttpError("Select an active church.", 400);
 
     const existing = await central.query<{ exists: boolean }>(
-      "SELECT EXISTS(SELECT 1 FROM global_users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = $2) AS exists",
-      [username, email],
+      `SELECT EXISTS(
+         SELECT 1 FROM public.global_users
+          WHERE church_id = $3 AND (LOWER(username) = LOWER($1) OR LOWER(email) = $2)
+       ) AS exists`,
+      [username, email, church.id],
     );
     if (existing.rows[0].exists) throw new HttpError("That username or email is already in use.", 409);
 
-    const { pool } = await getTenantContext(churchSlug());
+    const { pool } = await getTenantContext(church.slug);
     await pool.query("SELECT 1");
     const centralClient = await central.connect();
     let userId: number | undefined;
@@ -326,10 +326,15 @@ async function authRoutes(
   if (path === "/api/auth/password-reset/request" && request.method === "POST") {
     await consumeRateLimit(rateBucket(request, "password-reset"), 5, 600);
     const email = stringValue(bodyOf(request).email).toLowerCase();
-    if (email && emailPattern.test(email)) {
+    const churchSlug = stringValue(bodyOf(request).church_slug);
+    if (email && emailPattern.test(email) && /^[a-z0-9-]{1,80}$/.test(churchSlug)) {
       const account = await getCentralPool().query<{ id: string; username: string }>(
-        "SELECT id, username FROM global_users WHERE LOWER(email) = $1 AND is_active = TRUE",
-        [email],
+        `SELECT u.id, u.username
+           FROM public.global_users u
+           JOIN public.churches c ON c.id = u.church_id
+          WHERE LOWER(u.email) = $1 AND c.slug = $2
+            AND c.is_active = TRUE AND u.is_active = TRUE`,
+        [email, churchSlug],
       );
       if (account.rows[0]) {
         const token = randomBytes(32).toString("base64url");
@@ -401,6 +406,14 @@ async function handleApi(
     return;
   }
 
+  if (path === "/api/churches" && request.method === "GET") {
+    const churches = await getCentralPool().query<{ name: string; slug: string; logo_url: string }>(
+      "SELECT name, slug, logo_url FROM public.churches WHERE is_active = TRUE ORDER BY name, id",
+    );
+    json(response, 200, { ok: true, data: { churches: churches.rows } });
+    return;
+  }
+
   if (path === "/api/payments/moolre/webhook" && request.method === "POST") {
     const signature = stringValue(request.headers["x-moolre-signature"] ?? request.headers["moolre-signature"]);
     if (!verifyMoolreWebhook(JSON.stringify(bodyOf(request)), signature)) {
@@ -410,7 +423,8 @@ async function handleApi(
     const reference = stringValue(body.external_reference) || stringValue(body.reference) || stringValue(body.order_id);
     const statusText = stringValue(body.status).toLowerCase();
     if (!reference) throw new HttpError("Payment reference is missing.", 400);
-    const tenantSlug = churchSlug();
+    const tenantSlug = new URL(request.url ?? "/", "http://localhost").searchParams.get("church") ?? "";
+    if (!/^[a-z0-9-]{1,80}$/.test(tenantSlug)) throw new HttpError("Church is missing from payment callback.", 400);
     const { pool } = await getTenantContext(tenantSlug);
     const confirmed = ["paid", "success", "successful", "completed", "complete"].includes(statusText);
     const result = await pool.query(
@@ -792,12 +806,13 @@ async function handleApi(
     const reference = `REF-${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`;
     const appUrl = process.env.APP_URL;
     if (!appUrl && !process.env.MOOLRE_CALLBACK_URL) throw new HttpError("APP_URL or MOOLRE_CALLBACK_URL must be configured.", 500);
-    const callbackUrl = process.env.MOOLRE_CALLBACK_URL ?? `${appUrl!.replace(/\/+$/, "")}/api/payments/moolre/webhook`;
+    const callback = new URL(process.env.MOOLRE_CALLBACK_URL ?? `${appUrl!.replace(/\/+$/, "")}/api/payments/moolre/webhook`);
+    callback.searchParams.set("church", user.church_slug);
     const payment = await initiateMoolrePayment({
       amount,
       currency: "GHS",
       reference,
-      callbackUrl,
+      callbackUrl: callback.toString(),
       payerEmail: user.email,
       payerName: user.username,
     });

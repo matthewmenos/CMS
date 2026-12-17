@@ -22,20 +22,18 @@ node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'
 
 Set `SESSION_SECRET` to the second generated value.
 
-4. Apply database migrations:
+4. Create the database schema. Run the single [`database.sql`](./database.sql) file in the PostgreSQL/Neon SQL editor, or apply it with:
 
 ```powershell
 npm install
 npm run db:migrate
 ```
 
-5. Bootstrap the first church and administrator:
+5. Bootstrap the first church and administrator. This creates the church record and initial admin; set `CHURCH_NAME`, `CHURCH_SLUG`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` first:
 
 ```powershell
 npm run db:bootstrap
 ```
-
-Set `CHURCH_NAME`, `CHURCH_SLUG`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` before bootstrapping.
 
 6. Start the application:
 
@@ -48,13 +46,13 @@ npm run dev
 - `npm run dev` - start the Vite server
 - `npm run build` - typecheck and build for production
 - `npm run test` - run TypeScript tests
-- `npm run db:migrate` - create/update central and church PostgreSQL schemas in the single database
+- `npm run db:migrate` - apply the single `database.sql` schema file
 - `npm run db:bootstrap` - create the initial church and administrator
 
 ## External integrations
 
 Configure SMTP variables for password-reset email, Moolre variables for giving payments, Firebase credentials for FCM delivery, and R2 variables for media uploads.
 
-All churches share the same PostgreSQL database. Central tables live in `public`; each church receives a PostgreSQL schema named `tenant_<slug>`. API pools set `search_path` after connecting so central queries use `public` and tenant queries use the church schema.
+The initial `database.sql` creates the central tables in `public` and the default tenant tables in `tenant_cop-agona-ahanta`. API pools set `search_path` after connecting so central queries use `public` and tenant queries use the church schema.
 
 Never commit `.env`, database credentials, API secrets, webhook secrets, or service-account credentials.

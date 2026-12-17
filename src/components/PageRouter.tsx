@@ -55,7 +55,11 @@ export function PageRouter(props: PageRouterProps) {
             <button className="story-chip story-chip-add" onClick={() => props.navigate("/create/story")}><span className="story-avatar">＋</span><span>Your story</span></button>
             {props.storyGroups.map((group) => <button className="story-chip" key={group[0].member_id} onClick={() => props.openStoryGroup(group)}><span className="story-avatar">{(group[0].display_name || "?").slice(0, 1).toUpperCase()}</span><span>{group[0].display_name}</span></button>)}
           </div>
-          <button className="composer" onClick={() => props.navigate("/create")}><span className="avatar">{props.user.display_name.slice(0, 1).toUpperCase()}</span><span>Share something with your community…</span><strong>＋</strong></button>
+          <form className="composer feed-search" onSubmit={props.searchCommunity}>
+            <span className="feed-search-icon" aria-hidden="true">⌕</span>
+            <input aria-label="Search your community" placeholder="Search people, posts, or events" value={props.searchTerm} onChange={(event) => props.setSearchTerm(event.target.value)} />
+            <button type="submit" className="secondary-button">Explore</button>
+          </form>
           {props.posts.length === 0 ? <div className="empty-state"><span>✦</span><h2>Your community feed</h2><p>Share a moment or check back soon for updates from your church.</p></div> : props.posts.map(props.renderPost)}
           {props.feedCursor !== null && <button className="secondary-button load-more-button" disabled={props.loadingMore} onClick={props.loadMorePosts}>{props.loadingMore ? "Loading…" : "Load more posts"}</button>}
         </div>
@@ -102,6 +106,15 @@ export function PageRouter(props: PageRouterProps) {
   if (props.active === "profile") {
     return (
       <section className="feed-column">
+        {props.page === "/profile" && <section className="profile-more">
+          <div><p className="eyebrow">YOUR CHURCH</p><h2>More</h2></div>
+          <div className="profile-more-grid">
+            <button type="button" onClick={() => props.navigate("/give", "give")}><span aria-hidden="true">♡</span><strong>Give</strong><small>Support your church</small></button>
+            <button type="button" onClick={() => props.navigate("/events", "events")}><span aria-hidden="true">▦</span><strong>Events</strong><small>What's happening</small></button>
+            <button type="button" onClick={() => props.navigate("/praise", "praise")}><span aria-hidden="true">✦</span><strong>Prayer requests</strong><small>Share and pray together</small></button>
+            {["admin", "moderator"].includes(props.user.role) && <button type="button" onClick={() => props.navigate("/admin", "admin")}><span aria-hidden="true">⚙</span><strong>Administration</strong><small>Manage your church</small></button>}
+          </div>
+        </section>}
         {props.profile && <div className="profile-card"><span className="avatar profile-avatar">{props.profile.display_name.slice(0, 1).toUpperCase()}</span><h2>{props.profile.display_name}</h2><p>@{props.profile.username}</p><p>{props.profile.bio || "Add a short bio to tell your community about yourself."}</p><div className="profile-counts"><span><strong>{props.profile.post_count}</strong> posts</span><span><strong>{props.profile.follower_count}</strong> followers</span><span><strong>{props.profile.following_count}</strong> following</span></div>{!props.profile.is_own && <button className="primary-button" onClick={props.followProfile}>{props.profile.is_following ? "Following" : "Follow"}</button>}</div>}
         {props.profile?.is_own && <form key={`profile-${props.profile.username}`} className="auth-card" onSubmit={props.saveProfile}><p className="eyebrow">YOUR PROFILE</p><label>Display name<input name="display_name" required maxLength={80} defaultValue={props.profile.display_name} /></label><label>Bio<textarea name="bio" maxLength={500} rows={3} defaultValue={props.profile.bio} /></label><button className="primary-button">Save profile</button></form>}
         {props.profile?.posts.map((post) => <article className="post-card" key={post.id}>{post.media_url && <PostMedia post={post} isReel={false} />}<div className="post-body"><p>{post.caption}</p></div></article>)}

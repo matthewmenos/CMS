@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { request } from "../api";
+import { uploadMediaFile } from "../media-upload";
 import type { Post, Story } from "../types";
 
 export function useMediaComposer(navigate: (path: string, section?: string) => void) {
@@ -22,28 +23,6 @@ export function useMediaComposer(navigate: (path: string, section?: string) => v
     setMediaPreviewUrl(URL.createObjectURL(file));
   }
 
-  async function uploadMedia(file: File, onProgress: (progress: number) => void): Promise<string> {
-    const maxBytes = file.type.startsWith("image/") ? 10 * 1024 * 1024 : 500 * 1024 * 1024;
-    if (!file.size || file.size > maxBytes) throw new Error(`Choose a file smaller than ${file.type.startsWith("image/") ? "10 MB" : "500 MB"}.`);
-    const signed = await request<{ upload_url: string; object_key: string }>("/api/upload/presign", {
-      method: "POST",
-      body: JSON.stringify({ content_type: file.type, filename: file.name, file_size: file.size }),
-    });
-    if (!signed.data) throw new Error("The media upload could not be prepared.");
-    await new Promise<void>((resolve, reject) => {
-      const upload = new XMLHttpRequest();
-      upload.open("PUT", signed.data!.upload_url);
-      upload.setRequestHeader("Content-Type", file.type);
-      upload.upload.onprogress = (event) => {
-        if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
-      };
-      upload.onload = () => upload.status >= 200 && upload.status < 300 ? resolve() : reject(new Error(`Media upload failed (${upload.status}).`));
-      upload.onerror = () => reject(new Error("Network error during media upload."));
-      upload.send(file);
-    });
-    return signed.data.object_key;
-  }
-
   async function submitPost(event: FormEvent<HTMLFormElement>, story = false) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -57,7 +36,7 @@ export function useMediaComposer(navigate: (path: string, section?: string) => v
     setUploadPercent(0);
     setError("");
     try {
-      const mediaKey = await uploadMedia(file, setUploadPercent);
+      const mediaKey = await uploadMediaFile(file, setUploadPercent);
       if (story) {
         const result = await request<Story>("/api/stories", {
           method: "POST",

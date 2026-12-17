@@ -16,16 +16,25 @@ import { useMediaComposer } from "./hooks/useMediaComposer";
 import { usePush } from "./hooks/usePush";
 import type { Post, Story } from "./types";
 
-const navigation = [
-  ["feed", "Home"], ["explore", "Explore"], ["reels", "Reels"],
-  ["stories", "Stories"], ["messages", "Messages"], ["bible", "Bible"], ["announcements", "Announcements"], ["sermons", "Sermons"], ["events", "Events"],
-  ["give", "Give"], ["praise", "Praise"], ["profile", "Profile"],
-] as const;
+const pageTitles: Record<string, string> = {
+  feed: "Home",
+  bible: "Bible",
+  reels: "Reels",
+  messages: "Messages",
+  sermons: "Sermons",
+  explore: "Explore",
+  profile: "Profile",
+  give: "Give",
+  events: "Events",
+  praise: "Prayer requests",
+  admin: "Administration",
+  create: "Create",
+};
 
 function sectionForPath(path: string): string {
   const section = path.split("/")[1] || "feed";
-  if (section === "create" || section === "admin") return section;
-  return navigation.some(([key]) => key === section) ? section : "feed";
+  if (["feed", "bible", "reels", "messages", "sermons", "explore", "profile", "give", "events", "praise", "admin", "create", "stories", "announcements"].includes(section)) return section;
+  return "feed";
 }
 
 function groupStories(stories: Story[]): Story[][] {
@@ -92,8 +101,7 @@ export default function App() {
     return <WelcomePage navigate={navigate} error={auth.error} />;
   }
 
-  const title = navigation.find(([key]) => key === active)?.[1]
-    ?? (active === "create" ? "Create" : active === "admin" ? "Administration" : "Home");
+  const title = pageTitles[active] ?? "Home";
   const storyGroups = groupStories(community.stories);
 
   function renderPost(post: Post) {
@@ -122,12 +130,14 @@ export default function App() {
       unreadCount={community.unreadNotificationCount}
       notificationsOpen={community.notificationsOpen}
       notifications={community.notifications}
+      announcementsContent={<CommunityResourcesPage mode="announcements" userRole={auth.user.role} />}
       error={auth.error || feed.error || community.error || admin.error || messages.error || composer.error}
       notice={auth.notice || admin.notice}
       navigate={navigate}
       setTheme={setTheme}
       loadNotifications={() => void community.loadNotifications()}
       setNotificationsOpen={community.setNotificationsOpen}
+      compose={() => navigate("/create", "create")}
       signOut={() => void signOut()}
     >
       {active === "bible" ? <BiblePage /> : active === "announcements" ? <CommunityResourcesPage mode="announcements" userRole={auth.user.role} /> : active === "sermons" ? <CommunityResourcesPage mode="sermons" userRole={auth.user.role} /> : <PageRouter
@@ -156,7 +166,10 @@ export default function App() {
         loadMorePosts={() => void feed.loadMorePosts()}
         renderPost={renderPost}
         setSearchTerm={community.setSearchTerm}
-        searchCommunity={community.searchCommunity}
+        searchCommunity={(event) => {
+          void community.searchCommunity(event);
+          navigate("/explore", "explore");
+        }}
         setProfileUsername={community.setProfileUsername}
         saveProfile={community.saveProfile}
         followProfile={() => void community.followProfile()}

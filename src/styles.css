@@ -317,3 +317,111 @@ button { cursor: pointer; }
 @media (max-width: 700px) { .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin-row { flex-wrap: wrap; } .admin-row > div { flex-basis: 100%; } .messages-layout { grid-template-columns: minmax(0, 1fr); min-height: calc(100vh - 160px); } .conversation-list { max-height: 38vh; border-right: 0; border-bottom: 1px solid #e9edf4; } .conversation-thread { min-height: 48vh; } }
 @media (max-width: 620px) { .resource-card { grid-template-columns: 1fr; } .resource-card img { width: 100%; height: 180px; } .resource-form-grid { grid-template-columns: 1fr; } }
 @media (max-width: 620px) { .bible-search-fields { grid-template-columns: 1fr; } .bible-search-fields .primary-button { width: 100%; } .devotion-column { grid-template-columns: minmax(0, 1fr); } .bible-search div { display: grid; } .bible-search .primary-button { width: 100%; } .daily-verse-card blockquote { font-size: 21px; } .app-shell { grid-template-columns: 1fr; } .sidebar { position: fixed; z-index: 2; bottom: 0; top: auto; width: 100%; height: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e8edf4; border-right: 0; } .sidebar > .brand, .church-label, .account-card { display: none; } .sidebar nav { display: flex; justify-content: flex-start; overflow-x: auto; } .nav-link { flex: 0 0 auto; justify-content: center; width: auto; padding: 10px 8px; font-size: 0; } .nav-indicator { width: 9px; height: 9px; } .content { padding: 24px 16px 100px; } .content-header h1 { font-size: 24px; } .auth-card, .welcome-card { padding: 28px 22px; } .notifications-panel { top: 80px; right: 16px; } }
+
+.content { position: relative; min-width: 0; }
+.primary-nav .nav-link { min-height: 46px; }
+.nav-link svg, .mobile-nav-link svg { width: 21px; height: 21px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.account-profile { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; }
+.account-copy { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.account-copy strong, .account-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-action { cursor: pointer; }
+.mobile-nav { display: none; }
+.compose-fab { display: none; }
+.feed-search { min-width: 0; gap: 10px; margin: 8px 0 16px; padding: 8px 10px; }
+.feed-search-icon { flex: 0 0 auto; color: #78889a; font-size: 28px; line-height: 1; }
+.feed-search input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: transparent; color: inherit; }
+.profile-more { display: grid; gap: 14px; padding: 20px; border: 1px solid #e9edf4; border-radius: 14px; background: #fff; }
+.profile-more h2 { margin: 4px 0 0; font: 800 22px Manrope, sans-serif; }
+.profile-more-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+.profile-more-grid button { display: grid; justify-items: start; gap: 5px; min-height: 100px; padding: 14px; border: 1px solid #e4eaf0; border-radius: 11px; background: #fff; color: #24334b; text-align: left; }
+.profile-more-grid button > span { color: #1565c0; font-size: 20px; }
+.profile-more-grid button small { color: #7d8ba1; }
+.notification-tabs { display: flex; gap: 8px; margin: 12px 0 8px; border-bottom: 1px solid #edf0f5; }
+.notification-tabs button { padding: 9px 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #7d8ba1; font-weight: 700; }
+.notification-tabs button.selected { border-bottom-color: #1565c0; color: #1565c0; }
+.notification-empty { color: #7d8ba1; }
+.notifications-panel .resources-layout { max-height: min(65vh, 560px); overflow: auto; }
+.notifications-panel .resource-compose { padding: 12px; }
+.notifications-panel .announcement-card { padding: 12px; }
+.notifications-panel .resource-list { display: grid; gap: 8px; }
+.podcast-list { display: grid; gap: 14px; }
+.podcast-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 16px; border: 1px solid #e4eaf0; border-radius: 14px; background: #fff; }
+.podcast-cover { display: grid; width: 104px; aspect-ratio: 1; place-items: center; overflow: hidden; border-radius: 10px; background: linear-gradient(145deg, #173f35, #28705b); color: #fff; }
+.podcast-cover img { width: 100%; height: 100%; object-fit: cover; }
+.podcast-cover span { font-size: 34px; }
+.podcast-copy { display: grid; align-content: center; gap: 7px; min-width: 0; }
+.podcast-copy h2 { margin: 0; color: #17243b; font: 800 20px Manrope, sans-serif; }
+.podcast-copy p { margin: 0; color: #64728a; line-height: 1.5; }
+.podcast-copy audio { width: 100%; min-width: 0; margin-top: 4px; }
+.podcast-meta { display: flex; flex-wrap: wrap; gap: 8px; color: #8794a8; font-size: 12px; }
+.podcast-upload { display: grid; gap: 12px; padding: 18px; border: 1px solid #e4eaf0; border-radius: 12px; background: #fff; }
+.podcast-upload label { display: grid; gap: 6px; color: #40504d; font-size: 12px; font-weight: 700; }
+.podcast-upload input, .podcast-upload textarea { width: 100%; min-width: 0; padding: 10px; border: 1px solid #dce4e2; border-radius: 8px; background: #fff; color: #17243b; }
+.podcast-upload-progress { display: flex; align-items: center; gap: 10px; }
+.podcast-upload-progress progress { flex: 1; accent-color: #1565c0; }
+.bible-app { display: grid; gap: 18px; }
+.bible-app-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.bible-app-heading h2 { margin: 4px 0 0; font: 800 25px Manrope, sans-serif; }
+.daily-verse-card .text-button { padding: 0; color: #fff; }
+.bible-study-actions { padding: 16px; border: 1px solid #e2e8e5; border-radius: 14px; background: #fff; }
+.bible-study-actions label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #40504d; font-size: 13px; font-weight: 700; }
+.bible-study-actions label span { color: #8794a8; font-size: 11px; font-weight: 500; }
+.bible-study-actions textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #dce4e2; border-radius: 8px; background: #fff; color: #17243b; resize: vertical; }
+.bible-study-actions > div { display: flex; justify-content: flex-end; }
+.bible-app .success-message { margin: 0; color: #167445; font-size: 13px; font-weight: 700; }
+.bible-app-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.bible-app-tabs button { min-height: 38px; padding: 0 13px; border: 1px solid #e1e7eb; border-radius: 9px; background: #fff; color: #586878; font-weight: 700; }
+.bible-app-tabs button.active { border-color: #1b654e; background: #eaf5ef; color: #1b654e; }
+.bible-controls { display: grid; grid-template-columns: minmax(160px, 1.3fr) minmax(90px, .5fr) minmax(170px, .9fr) auto; align-items: end; gap: 10px; padding: 16px; border: 1px solid #e2e8e5; border-radius: 14px; background: #fff; }
+.bible-controls label { display: grid; gap: 6px; color: #586878; font-size: 12px; font-weight: 700; }
+.bible-controls .bible-reference-label { grid-column: 1 / -1; }
+.bible-controls input, .bible-controls select, .bible-passage-search input { width: 100%; min-width: 0; height: 42px; padding: 0 11px; border: 1px solid #dce4e2; border-radius: 8px; background: #fff; color: #17243b; }
+.bible-passage-search { display: flex; gap: 8px; }
+.bible-passage { border-radius: 16px; }
+.bible-passage header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bible-verses p { grid-template-columns: 28px 1fr; }
+.bible-verses p button { display: grid; grid-template-columns: 24px 1fr; gap: 8px; width: 100%; padding: 6px 4px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; line-height: inherit; text-align: left; }
+.bible-verses p button:hover { background: #f5f8f6; }
+.bible-verse-number { color: #a17a3c; font: 700 11px Manrope, sans-serif; padding-top: 7px; }
+.bible-reader-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 20px; }
+.bible-saved-list { display: grid; gap: 10px; }
+.bible-saved-item { display: grid; gap: 7px; padding: 14px; border: 1px solid #e4eaf0; border-radius: 11px; background: #fff; }
+.bible-saved-item strong { color: #173f35; }
+.bible-saved-item .text-button { width: fit-content; padding: 0; text-align: left; }
+.bible-saved-item p { margin: 0; color: #64728a; line-height: 1.5; }
+[data-theme="dark"] .profile-more, [data-theme="dark"] .profile-more-grid button, [data-theme="dark"] .podcast-card, [data-theme="dark"] .podcast-upload, [data-theme="dark"] .bible-controls, [data-theme="dark"] .bible-app-tabs button, [data-theme="dark"] .bible-saved-item { border-color: #303b40; background: #1d272c; color: #e4e9e9; }
+[data-theme="dark"] .bible-study-actions { border-color: #303b40; background: #1d272c; color: #e4e9e9; }
+[data-theme="dark"] .bible-study-actions textarea { border-color: #3a484e; background: #141a1e; color: #e4e9e9; }
+[data-theme="dark"] .profile-more h2, [data-theme="dark"] .podcast-copy h2 { color: #e4e9e9; }
+[data-theme="dark"] .podcast-copy p, [data-theme="dark"] .podcast-meta, [data-theme="dark"] .bible-saved-item p { color: #a7b3b5; }
+[data-theme="dark"] .podcast-upload input, [data-theme="dark"] .podcast-upload textarea, [data-theme="dark"] .bible-controls input, [data-theme="dark"] .bible-controls select, [data-theme="dark"] .bible-passage-search input { border-color: #3a484e; background: #141a1e; color: #e4e9e9; }
+[data-theme="dark"] .bible-app-tabs button.active { border-color: #72c4b1; background: #263b3b; color: #a7ded1; }
+@media (min-width: 621px) { .mobile-nav { display: none; } }
+@media (max-width: 620px) {
+  body { overflow-x: hidden; }
+  .app-shell { display: block; min-height: 100dvh; overflow-x: clip; }
+  .sidebar { display: none; }
+  .content { width: 100%; padding: 20px 16px calc(104px + env(safe-area-inset-bottom)); }
+  .content-header { margin-bottom: 20px; }
+  .content-header h1 { font-size: 24px; }
+  .mobile-nav { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); min-height: calc(60px + env(safe-area-inset-bottom)); padding: 5px 5px calc(5px + env(safe-area-inset-bottom)); border-top: 1px solid #e4eaf0; background: #fff; box-shadow: 0 -8px 24px #17243b0d; }
+  .mobile-nav-link { display: grid; min-width: 0; justify-items: center; align-content: center; gap: 3px; padding: 3px 0; border: 0; border-radius: 8px; background: transparent; color: #77859a; }
+  .mobile-nav-link span { max-width: 100%; overflow: hidden; font-size: 9px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-nav-link.active { color: #1565c0; }
+  .mobile-nav-link.active svg { stroke-width: 2.4; }
+  .mobile-nav-link svg { width: 20px; height: 20px; }
+  .compose-fab { position: fixed; z-index: 6; right: 18px; bottom: calc(76px + env(safe-area-inset-bottom)); display: grid; width: 54px; height: 54px; place-items: center; border: 0; border-radius: 50%; background: #1565c0; box-shadow: 0 8px 22px #12385c55; color: #fff; }
+  .compose-fab span { margin-top: -3px; font-size: 32px; font-weight: 400; line-height: 1; }
+  .notifications-panel { position: fixed; z-index: 8; top: 76px; right: 12px; width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 100px); overflow: auto; }
+  .feed-search { gap: 6px; }
+  .feed-search .secondary-button { min-height: 36px; padding: 0 10px; }
+  .profile-more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .podcast-card { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .podcast-cover { width: 72px; }
+  .podcast-copy h2 { font-size: 17px; }
+  .bible-controls { grid-template-columns: minmax(0, 1fr) minmax(76px, .45fr); }
+  .bible-controls label:nth-child(3) { grid-column: 1 / -1; }
+  .bible-controls > button { grid-column: 1 / -1; }
+  .bible-passage header { align-items: start; flex-direction: column; }
+  .bible-study-actions > div { flex-wrap: wrap; }
+}

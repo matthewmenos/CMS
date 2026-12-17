@@ -453,9 +453,44 @@ async function handleApi(
   if (await authRoutes(request, response, path)) return;
 
   const user = await currentUser(request);
+  const url = new URL(request.url ?? "/", "http://localhost");
+  if (path === "/api/bible/passage" && request.method === "GET") {
+    const reference = stringValue(url.searchParams.get("reference"));
+    const translation = stringValue(url.searchParams.get("translation")) || "kjv";
+    const translations = new Set(["kjv", "web", "asv", "bbe", "ylt", "darby", "oeb-us"]);
+    if (!reference || reference.length > 120) throw new HttpError("Enter a Bible passage to read.", 400);
+    if (!translations.has(translation)) throw new HttpError("Choose a supported translation.", 400);
+
+    let passageResponse: Response;
+    try {
+      passageResponse = await fetch(
+        `https://bible-api.com/${encodeURIComponent(reference)}?translation=${encodeURIComponent(translation)}`,
+        { signal: AbortSignal.timeout(10_000) },
+      );
+    } catch (cause) {
+      console.error("Bible passage provider request failed", cause);
+      throw new HttpError("The Bible service is temporarily unavailable. Please try again.", 502);
+    }
+    if (passageResponse.status === 404 || passageResponse.status === 400) {
+      throw new HttpError("That passage could not be found.", 404);
+    }
+    if (!passageResponse.ok) throw new HttpError("The Bible service is temporarily unavailable. Please try again.", 502);
+    let passage: unknown;
+    try {
+      passage = await passageResponse.json();
+    } catch (cause) {
+      console.error("Bible passage provider returned invalid JSON", cause);
+      throw new HttpError("The Bible service returned an invalid response.", 502);
+    }
+    if (!passage || typeof passage !== "object" || Array.isArray(passage)) {
+      throw new HttpError("The Bible service returned an invalid response.", 502);
+    }
+    json(response, 200, { ok: true, data: passage as JsonObject });
+    return;
+  }
+
   const { pool } = await getTenantContext(user.church_slug);
   const member = await memberFor(pool, user);
-  const url = new URL(request.url ?? "/", "http://localhost");
 
   if (path === "/api/upload/presign" && request.method === "POST") {
     await consumeRateLimit(rateBucket(request, "upload"), 20, 60);
@@ -703,9 +738,12 @@ async function handleApi(
     if (!["admin", "moderator"].includes(user.role)) throw new HttpError("Only administrators can publish sermons.", 403);
     const body = bodyOf(request);
     const title = stringValue(body.title).slice(0, 160);
+    const audioKey = stringValue(body.audio_key);
+    if (audioKey && !audioKey.startsWith(`media/${user.church_slug}/`)) throw new HttpError("Audio must belong to this church.", 400);
     if (!title) throw new HttpError("Sermon title is required.", 400);
-    const result = await pool.query("INSERT INTO sermons (title,speaker,series,scripture,description,media_key,audio_key,thumbnail_key,preached_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *", [title, stringValue(body.speaker).slice(0, 160), stringValue(body.series).slice(0, 160), stringValue(body.scripture).slice(0, 160), stringValue(body.description).slice(0, 5000), stringValue(body.media_key), stringValue(body.audio_key), stringValue(body.thumbnail_key), stringValue(body.preached_at) || null]);
-    json(response, 201, { ok: true, data: { ...result.rows[0], id: Number(result.rows[0].id) } });
+    const result = await pool.query("INSERT INTO sermons (title,speaker,series,scripture,description,media_key,audio_key,thumbnail_key,preached_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *", [title, stringValue(body.speaker).slice(0, 160), stringValue(body.series).slice(0, 160), stringValue(body.scripture).slice(0, 160), stringValue(body.description).slice(0, 5000), stringValue(body.media_key), audioKey, stringValue(body.thumbnail_key), stringValue(body.preached_at) || null]);
+    const sermon = result.rows[0];
+    json(response, 201, { ok: true, data: { ...sermon, id: Number(sermon.id), media_url: mediaUrl(sermon.media_key), audio_url: mediaUrl(sermon.audio_key), thumbnail_url: mediaUrl(sermon.thumbnail_key) } });
     return;
   }
 

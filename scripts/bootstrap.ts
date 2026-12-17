@@ -25,6 +25,7 @@ async function main(): Promise<void> {
   const pool = new Pool({ connectionString, max: 1 });
   const client = await pool.connect();
   try {
+    await client.query("SET search_path TO public");
     await client.query("BEGIN");
     const existingChurch = await client.query("SELECT 1 FROM churches WHERE slug = $1", [churchSlug]);
     if (existingChurch.rowCount) throw new Error(`Church "${churchSlug}" is already registered; bootstrap will not modify an existing church.`);
@@ -40,6 +41,7 @@ async function main(): Promise<void> {
     await client.query(tenantSql);
     const featuresSql = await readFile(resolve("migrations", "003-features.sql"), "utf8");
     await client.query(featuresSql);
+    await client.query("SET search_path TO public");
     const existing = await client.query(
       "SELECT id FROM global_users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = $2",
       [username, email],

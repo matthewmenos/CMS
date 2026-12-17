@@ -22,6 +22,7 @@ async function main(): Promise<void> {
   const central = new Pool({ connectionString: centralUrl, max: 1 });
   const client = await central.connect();
   try {
+    await client.query("SET search_path TO public");
     await applyMigration(client, "001-central.sql");
     const churches = await client.query<{ slug: string }>("SELECT slug FROM churches WHERE is_active = TRUE");
     for (const church of churches.rows) {

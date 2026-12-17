@@ -13,7 +13,14 @@ export function getCentralPool(): Pool {
   if (central) return central;
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not configured.");
-  central = new Pool({ connectionString, max: 3, idleTimeoutMillis: 10_000 });
+  central = new Pool({
+    connectionString,
+    onConnect: async (client) => {
+      await client.query("SET search_path TO public");
+    },
+    max: 3,
+    idleTimeoutMillis: 10_000,
+  });
   return central;
 }
 

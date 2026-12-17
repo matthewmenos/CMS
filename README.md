@@ -55,6 +55,6 @@ npm run dev
 
 Configure SMTP variables for password-reset email, Moolre variables for giving payments, Firebase credentials for FCM delivery, and R2 variables for media uploads.
 
-All churches share the same PostgreSQL database. Each church receives a PostgreSQL schema named `tenant_<slug>`, and API tenant pools set `search_path` to that schema.
+All churches share the same PostgreSQL database. Each church receives a PostgreSQL schema named `tenant_<slug>`, and API tenant pools set `search_path` after connecting.
 
 Never commit `.env`, database credentials, API secrets, webhook secrets, or service-account credentials.
